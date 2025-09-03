@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Quiz Bíblico</title>
+<style>
+body { font-family: Arial, sans-serif; padding: 20px; background: #f0f8ff; text-align: center; }
+h1 { color: #2e8b57; }
+button { margin: 5px; padding: 10px 20px; font-size: 16px; cursor: pointer; }
+button:disabled { background: #ccc; cursor: not-allowed; }
+.pergunta { font-weight: bold; margin-bottom: 10px; }
+.opcao { margin: 5px 0; }
+#quiz-container, #resultado { margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<h1>Quiz Bíblico</h1>
+
+<div id="lobby">
+    <h2>Escolha o Nível</h2>
+    <button id="facil-btn">Fácil</button>
+    <button id="medio-btn" disabled>Médio</button>
+    <button id="dificil-btn" disabled>Difícil</button>
+</div>
+
+<div id="quiz-container" style="display:none;"></div>
+<div id="resultado" style="display:none;"></div>
+<button id="reiniciar" style="display:none;">Reiniciar</button>
+
+<script>
+// ======== Configurações ========
+const perguntas = {
+    facil: [
+        { pergunta: "Quem construiu a arca?", opcoes: ["Moisés", "Noé", "Abraão"], resposta_certa: 1 },
+        { pergunta: "Qual foi o primeiro homem criado por Deus?", opcoes: ["Adão", "Davi", "Jacó"], resposta_certa: 1 },
+	{ pergunta: "Qual foi o primeiro rei de Israel?", opcoes: ["Salomão", "Davi", "Saul"], resposta_certa: 2 },
+	{ pergunta: "Qual foi o primeiro milagre de Jesus?", opcoes: ["Multiplicar pães", "Curar o cego", "Água em vinho"], resposta_certa: 2 },
+	{ pergunta: "Qual foi o primeiro homem arrebatado por Deus?", opcoes: ["Enoque", "Elias", "Jacó"], resposta_certa: 0 },
+	{ pergunta: "Qual foi o segundo rei de Israel?", opcoes: ["Adão", "Davi", "Jacó"], resposta_certa: 1 },
+	{ pergunta: "Qual foi o homem que derrotou Golias ?", opcoes: ["Adão", "Davi", "Moisés"], resposta_certa: 1 },
+	{ pergunta: "Qual foi o Profeta que foi arrebatado?", opcoes: ["Elias", "Eliseu", "Jeremias"], resposta_certa: 0 },
+	{ pergunta: "Qual nome da mãe de Jesus?", opcoes: ["Eva", "Marta", "Maria"], resposta_certa: 2 },
+	{ pergunta: "Qual desses é um nome de Deus?", opcoes: ["Adão", "Jeová", "Ageu"], resposta_certa: 1 },
+	{ pergunta: "Quantos livros + cartas tem na Bíblia?", opcoes: ["72", "66", "73"], resposta_certa: 1 },
+	{ pergunta: "Qual foi a esposa de Adão?", opcoes: ["maria", "marta", "Eva"], resposta_certa: 2 },
+	{ pergunta: "Qual é o primeiro livro da Bíblia?", opcoes: ["Êxodo", "Números", "Gênesis"], resposta_certa: 2 },
+	{ pergunta: "Qual o último livro da Bíblia?", opcoes: ["Apocalipse", "Salmos", "Êxodo"], resposta_certa: 0 },
+	{ pergunta: "Quantos dias Jesus ficou morto?", opcoes: ["2", "3", "1"], resposta_certa: 1 },
+	{ pergunta: "Qual foi o Dicípulo amado?", opcoes: ["Pedro", "Judas", "João"], resposta_certa: 2 },
+	{ pergunta: "Qual foi o Apóstolo que perseguiu a igreja?", opcoes: ["Saulo", "Pedro", "Judas"], resposta_certa: 0 },
+	{ pergunta: "Qual foi o profeta que falava com Deus face a face?", opcoes: ["Elias", "Moisés", "Natã"], resposta_certa: 1 },
+	{ pergunta: "Qual a afirmação incorreta?", opcoes: ["Davi era da tribo de Judá", "Davi tinha irmãos famosos", "Davi sonhava em ser rei"], resposta_certa: 2 },
+	{ pergunta: "Qual foi o ídolo que Israel fez enquanto Moisés estava no Monte?", opcoes: ["Serpente de ouro", "Leão de ouro ", "Bezerro de ouro"], resposta_certa: 2 },
+        // adicione até 20 perguntas aqui
+    ],
+    medio: [
+        { pergunta: "Qual desses não escreveu nenhum salmo?", opcoes: ["asafe","absalão","Moisés"], resposta_certa: 1 },
+	{ pergunta: "Quem acusou Amós contra o rei?", opcoes: ["Acabe","Ananias","Amazias"], resposta_certa: 2 },
+	{ pergunta: "Qual era o objetivo da epístula de Judas?", opcoes: ["Fazer menção do poder dos romanos","Combater as heresias dentro da igreja","Introduzir a doutrina judaica"], resposta_certa: 1 },
+	{ pergunta: "Estar em Cisto significa:", opcoes: ["Compartilhar sua morte e vida","Viver em submissão","Confessar Jesus como salvador"], resposta_certa: 0 },
+	{ pergunta: "Qual profeta colocou um jugo sobre o pescoço?", opcoes: ["Elias","Jeremias","Hananias"], resposta_certa: 1},
+	{ pergunta: "Qual é a Epístola anônima?", opcoes: ["Colossenses","Hebreus","Filemom"], resposta_certa: 1 },
+	{ pergunta: "Qual desses NÃO faz parte do Pentateuco", opcoes: ["Génesis","Levitico","Esdras"], resposta_certa: 2 },
+	{ pergunta: "Qual desses tentaram fazer mal a Neemias?", opcoes: ["Gesém","Joiada","Zorobabel"], resposta_certa: 0 },
+	{ pergunta: "Quantas vezes naufragou Paulo?", opcoes: ["3","4","2"], resposta_certa: 0 },
+	{ pergunta: "Qual é o versículo mais longo da Biblía?", opcoes: ["Salmos119:100","Ester8:9","Neemias3:8"], resposta_certa: 2 },
+	{ pergunta: "Qual é o menor versículo da Biblía?", opcoes: ["Rute2:1","João11:35","João3:16"], resposta_certa: 0 },
+	{ pergunta: "Quem foi vendido por 20 moedas de prata?", opcoes: ["Moisés","Jesus","José"], resposta_certa: 2 },
+	{ pergunta: "Qual mãe foi paga para alimentar seu filho?", opcoes: ["Ester","Joquebede","Maria"], resposta_certa: 1 },
+	{ pergunta: "Qual mãe ficou vigilante sobre os corpos dos filhos para as aves não comerem?", opcoes: ["Maria","Rispa","Rute"], resposta_certa: 1 },
+	{ pergunta: "Qual dessas era uma pastora?", opcoes: ["Ester","Rebeca","Naomi"], resposta_certa: 1 },
+	{ pergunta: "Qual foi o rei que orou e teve a vida prolongada em 15 anos?", opcoes: ["Ezequias","Josias","Manassés"], resposta_certa: 0 },
+	{ pergunta: "Qual era o nome do pai de João Batista?", opcoes: ["Zacarias","simeão","Eli"], resposta_certa: 0 },
+	{ pergunta: "Quem foi o profeta que desafiou Baal?", opcoes: ["Isaías","Elizeu","Elias"], resposta_certa: 2 },
+	{ pergunta: "Primeira mulher mencionada no Livro de Rute", opcoes: ["Ester","Rute","Noemi"], resposta_certa: 2 },
+	{ pergunta: "Quem foi engolido por um peixe grande?", opcoes: ["Jacó","Jeremias","Jonas"], resposta_certa: 2 },
+	{ pergunta: "Qual foi o homem que caiu morto após tocar na Arca?", opcoes: ["Abiú","Nadabe","Uzá"], resposta_certa: 2 },
+	{ pergunta: "Qual foi o homem que cortou a ponta do manto de Saul", opcoes: ["Abisai","Davi","Jônatas"], resposta_certa: 1 },
+	{ pergunta: "Quem foi o profeta que viu o homem com um rolo voando?", opcoes: ["Daniel","Zacarias","Ezequiel"], resposta_certa: 1 },
+	{ pergunta: "Quem foi o pai de Boaz", opcoes: ["Obede","Salmom","Davi"], resposta_certa: 1 },
+	{ pergunta: "Quantos capitulos tem Salmos?", opcoes: ["150","151","152"], resposta_certa: 0 },
+	{ pergunta: "Quantos capitulos tem Hebreus?", opcoes: ["7","11","13"], resposta_certa: 2 },
+	{ pergunta: "Quantos capitulos tem Juda?", opcoes: ["1","5","3"], resposta_certa: 0 },
+	{ pergunta: "Quantos capitulos tem Apocalipse?", opcoes: ["21","22","20"], resposta_certa: 1 },
+	{ pergunta: "Qual o maior Livro da Bíblia?", opcoes: ["isaías","Judas","Salmos"], resposta_certa: 2 },
+	{ pergunta: "Qual o menor Livro da Bíblia?", opcoes: ["2 João","Obadias","Colossenses"], resposta_certa: 0 },
+        // adicione até 30 perguntas aqui
+    ],
+    dificil: [
+        { pergunta: "Qual foi o rei cujas unhas cresceram como as de um pássaro?", opcoes: ["Saul","Nabucodonosor","Evil-Merodaque"], resposta_certa: 1 },
+	{ pergunta: "qual os 4 pilares da teologia Bíblica?", opcoes: ["Fé,amor,bondade,humildade","Deus,Jesus,Espirito,Homem","Criação,Queda,Redenção,consumação"], resposta_certa: 2 },
+	{ pergunta: "Ezequiel viu que tipo de anjo?", opcoes: ["querubins","Serafins","Arcanjo"], resposta_certa: 0 },
+	{ pergunta: "Que tipo de anjo Miguel é?", opcoes: ["Serafin","Querubin","Arcanjo"], resposta_certa: 2 },
+	{ pergunta: "Quem era o Anjo do Senhor", opcoes: ["Jesus","Gabriel","Miguel"], resposta_certa: 0 },
+	{ pergunta: "Qual profeta desejou ter uma espada na mão?", opcoes: ["Jonas","Balaão","Eliseu"], resposta_certa: 1 },
+	{ pergunta: "Qual é a mulher que a Bíblia nos mandar lembrar?", opcoes: ["Maria","Mulher de Ló","Mulher de Acabe"], resposta_certa: 1 },
+	{ pergunta: "Em qual carta está escrito: Nenhuma condenação há para quem está em Cristo Jesus", opcoes: ["Filipenses","Romanos","Hebreus"], resposta_certa: 1 },
+	{ pergunta: "Qual filósofo foi citado na Bíblia?", opcoes: ["Sócrates","Platão","Epicureus"], resposta_certa: 2 },
+	{ pergunta: "Qual profeta viu um carro com cavalos vermelhos?", opcoes: ["Zacarias","Malaquias","Elias"], resposta_certa: 0 },
+	{ pergunta: "Onde Paulo escreveu a carta aos Filipenses?", opcoes: ["Jerusalém","Antioquia","Roma"], resposta_certa: 2 },
+	{ pergunta: "Quem substituiu Judas iscariotes", opcoes: ["Silas","Bernabé","Matias"], resposta_certa: 2 },
+	{ pergunta: "Qual rei viu uma escrita na parede", opcoes: ["Ciro","Belsazar","Nabucodonosor"], resposta_certa: 1 },
+	{ pergunta: "Onde Moisés morreu?", opcoes: ["Nebo","Sinai","Horebe"], resposta_certa: 0 },
+	{ pergunta: "Qual o nome da mãe de Samuel?", opcoes: ["Ana","Rebeca","Penina"], resposta_certa: 0 },
+	{ pergunta: "Qual era o ofício de Paulo?", opcoes: ["guarda oficial","Fabricante de tendas","Carpinteiro"], resposta_certa: 1 },
+	{ pergunta: "Qual rei foi devorado por vermes por não dar glória a Deus?", opcoes: ["Herodes o Grande","Herodes Agripa","Herodes Antipas"], resposta_certa: 1 },
+	{ pergunta: "Quem é o sogro de Moisés?", opcoes: ["Jetro","Corá","Arão"], resposta_certa: 0 },
+	{ pergunta: "Qual dicípulo foi conhecido como: o gêmeo?", opcoes: ["Tomé","Filipe","André"], resposta_certa: 0 },
+	{ pergunta: "Quem foi cobrador de Impostos?", opcoes: ["Levi","Dídimo","Bartolomeu"], resposta_certa: 0 },
+	{ pergunta: "Onde Paulo deixou Trófimo doente?", opcoes: ["Derbe","Éfeso","Mileto"], resposta_certa: 2 },
+	{ pergunta: "Onde Paulo enfrentou feras?", opcoes: ["Corinto","Atenas","Éfeso"], resposta_certa: 2 },
+	{ pergunta: "Quem era rei quando Isaías viu o Senhor?", opcoes: ["Acaz","Uzias","Jotão"], resposta_certa: 1 },
+	{ pergunta: "Qual sumo sacerdote confrontou Paulo?", opcoes: ["Gamaliel","Anás","Caifás"], resposta_certa: 1 },
+	{ pergunta: "Em qual cidade Paulo encontrou com Priscila e Áquila?", opcoes: ["Roma","Corinto","Antioquia"], resposta_certa: 1 },
+	{ pergunta: "Quem caiu da Janela ouvindo Paulo pregar?", opcoes: ["Êutico","Tíquico","Micaías"], resposta_certa: 0 },
+	{ pergunta: "Qual era o outro nome de Gideão", opcoes: ["Abimeleque","Jefté","Jerubaal"], resposta_certa: 2 },
+	{ pergunta: "Quem é o avô de Ló?", opcoes: ["Abraão","Nacor","Terá"], resposta_certa: 2 },
+	{ pergunta: "Quem foi o escriba que acompanhou Jeremias?", opcoes: ["Safira","Baruque","Safã"], resposta_certa: 1 },
+	{ pergunta: "Quem foi a mãe de Boaz", opcoes: ["Raabe","Rute","Ana"], resposta_certa: 0 },
+	{ pergunta: "Qual foi o profeta que instruiu Samuel na infância?", opcoes: ["Abias","Eli","Finéias"], resposta_certa: 1 },
+	{ pergunta: "Qual foi o profeta que anunciou a destruição de Nínive?", opcoes: ["Naum","Jonas","Sofonias"], resposta_certa: 0 },
+	{ pergunta: "Quem era o sumo sarcerdote quando Jesus foi Crussificado?", opcoes: ["Anás","Gamaliel","Caifás"], resposta_certa: 2 },
+	{ pergunta: "Qual era o nome da mulher que salvou os espias em Jericó", opcoes: ["Nenhuma","Raabe","Débora"], resposta_certa: 1 },
+	{ pergunta: "Qual juiz fez um voto antecipado e sacrificou a filha?", opcoes: ["Gideão","Sansão","Jefté"], resposta_certa: 2 },
+	{ pergunta: "Quem escreveu Lamentações?", opcoes: ["Sofonias","Ezequiel","Jeremias"], resposta_certa: 2 },
+	{ pergunta: "Quem foi o profeta que deitou 390 dias sobre o lado esquerdo?", opcoes: ["Jeremias","Isaías","Ezequiel"], resposta_certa: 2 },
+	{ pergunta: "Qual foi o general curado da lepra?", opcoes: ["Hazael","Senaqueribe","Naamã"], resposta_certa: 2 },
+	{ pergunta: "Quem foi Hazael?", opcoes: ["Soldado","Rei","Guarda"], resposta_certa: 1 },
+	{ pergunta: "Quem foi Micaías?", opcoes: ["Rei","Profeta","Soldado"], resposta_certa: 1 },
+	{ pergunta: "Em qual livro Micaías é citado?", opcoes: ["1Reis","Sofonias","Miquéias"], resposta_certa: 2 },
+	{ pergunta: "Qual o nome do homem que hospedeu Paulo em Corinto?", opcoes: ["Tício Justo","Alexandre","Apolo"], resposta_certa: 0 },
+	{ pergunta: "Quem era o rei quando Neemias reconstriu Jerusalém?", opcoes: ["Artaxerxes","Dario","Assuero"], resposta_certa: 0 },
+	{ pergunta: "Quem foi o primeiro homem a ser chamado de Hebreu?", opcoes: ["Abraão","Noé","Isaque"], resposta_certa: 0 },
+	{ pergunta: "Quem foi a esposa de Moisés?", opcoes: ["Zípora","Séfora","Milca"], resposta_certa: 0 },
+	{ pergunta: "Quem foi a única mulher que apareceu em uma genealogia de 1crônicas4?", opcoes: ["Jaabez","Hazelelponi","Hulda"], resposta_certa: 1 },
+	{ pergunta: "Qual apóstolo foi chamado de: filho da consolação?", opcoes: ["João","Barnabé","André"], resposta_certa: 1 },
+	{ pergunta: "Qual foi o apóstolo que pregou em Pentecostes?", opcoes: ["André","Barnabé","Pedro"], resposta_certa: 2 },
+	{ pergunta: "Qual foi o profeta que pregou aos ninivitas?", opcoes: ["Sofonias","Naum","Jonas"], resposta_certa: 2},
+	{ pergunta: "Quem era o Porteiro que vigiava os portões durante a restauração dos muros?", opcoes: ["Hanumias","Hanum","Hunani"], resposta_certa: 0 },
+        // adicione até 50 perguntas aqui
+    ]
+};
+
+const maxPerguntas = { facil: 10, medio: 15, dificil: 25 };
+const aprovacao = { facil: 7, medio: 13, dificil: 25 };
+
+let nivelAtual = "";
+let pontos = 0;
+let perguntasRestantes = [];
+let inicioTempo;
+
+// ======== Lobby ========
+const facilBtn = document.getElementById('facil-btn');
+const medioBtn = document.getElementById('medio-btn');
+const dificilBtn = document.getElementById('dificil-btn');
+
+facilBtn.onclick = () => iniciarNivel("facil");
+medioBtn.onclick = () => iniciarNivel("medio");
+dificilBtn.onclick = () => iniciarNivel("dificil");
+
+// ======== Iniciar Nível ========
+function iniciarNivel(nivel){
+    nivelAtual = nivel;
+    pontos = 0;
+    perguntasRestantes = [...perguntas[nivel]].sort(() => Math.random() - 0.5).slice(0, maxPerguntas[nivel]);
+    inicioTempo = new Date();
+    document.getElementById('lobby').style.display = 'none';
+    document.getElementById('quiz-container').style.display = 'block';
+    document.getElementById('resultado').style.display = 'none';
+    document.getElementById('reiniciar').style.display = 'none';
+    mostrarPergunta();
+}
+
+// ======== Mostrar Pergunta ========
+function mostrarPergunta(){
+    if(perguntasRestantes.length === 0){
+        finalizarNivel();
+        return;
+    }
+    const q = perguntasRestantes.pop();
+    let html = `<div class="pergunta">${q.pergunta}</div>`;
+    q.opcoes.forEach((opcao,index)=>{
+        html += `<div class="opcao"><button onclick="responder(${index},${q.resposta_certa})">${opcao}</button></div>`;
+    });
+    document.getElementById('quiz-container').innerHTML = html;
+}
+
+// ======== Responder ========
+function responder(resposta,certa){
+    if(resposta === certa) pontos++;
+    mostrarPergunta();
+}
+
+// ======== Finalizar Nível ========
+function finalizarNivel(){
+    const tempoFinal = Math.floor((new Date() - inicioTempo)/1000);
+    let mensagem = "";
+    if(pontos >= aprovacao[nivelAtual]){
+        if(nivelAtual==="facil") {
+            mensagem = "Parabéns! Você acertou a pontuação de aprovação, agora jogue um nível acima!";
+            medioBtn.disabled = false;
+        } else if(nivelAtual==="medio") {
+            mensagem = "Parabéns! Você acertou a pontuação de aprovação, agora jogue o nível difícil!";
+            dificilBtn.disabled = false;
+        } else {
+            mensagem = (pontos===maxPerguntas[nivelAtual]) ? 
+            `Parabéns! Tire print do seu certificado de teólogo 😂\nO aluno: _____________ completou o quiz mais difícil sobre a Bíblia. Então, eu, Luiz Guilherme, reconheço o aluno como um teólogo máximo! 😎` :
+            "Parabéns, você concluiu, mas errou algumas, tente novamente!";
+        }
+    } else {
+        mensagem = (nivelAtual==="facil" || nivelAtual==="medio") ?
+        "Não foi dessa vez, mas você pode tentar novamente e aproveite para ler um pouco mais da Bíblia." :
+        "Parabéns, você concluiu, mas errou algumas, tente novamente!";
+    }
+    mensagem += `\nVocê concluiu em ${tempoFinal} segundos.`;
+    document.getElementById('quiz-container').style.display = 'none';
+    const resultadoDiv = document.getElementById('resultado');
+    resultadoDiv.style.display = 'block';
+    resultadoDiv.textContent = mensagem;
+    document.getElementById('reiniciar').style.display = 'inline';
+}
+
+// ======== Reiniciar ========
+document.getElementById('reiniciar').onclick = () => {
+    document.getElementById('lobby').style.display = 'block';
+    document.getElementById('resultado').style.display = 'none';
+    document.getElementById('reiniciar').style.display = 'none';
+};
+
+</script>
+
+</body>
+</html>
